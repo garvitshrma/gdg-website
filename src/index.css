@@ -1,0 +1,132 @@
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------- THEME TOKENS ---------------- */
+:root {
+  --bg: #05060a;
+  --bg-elev: #0c0e16;
+  --text: #f4f6ff;
+  --text-dim: rgba(244, 246, 255, 0.55);
+  --border: rgba(255, 255, 255, 0.10);
+  --glass: rgba(255, 255, 255, 0.05);
+  --glass-strong: rgba(255, 255, 255, 0.08);
+  --grain-opacity: 0.05;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f5f6fb;
+  --bg-elev: #ffffff;
+  --text: #0b1020;
+  --text-dim: rgba(11, 16, 32, 0.55);
+  --border: rgba(11, 16, 32, 0.10);
+  --glass: rgba(11, 16, 32, 0.035);
+  --glass-strong: rgba(11, 16, 32, 0.06);
+  --grain-opacity: 0.03;
+  color-scheme: light;
+}
+
+/* Google brand colors stay constant */
+:root {
+  --g-blue: #4285f4;
+  --g-red: #ea4335;
+  --g-yellow: #fbbc04;
+  --g-green: #34a853;
+}
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-grotesk: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  max-width: 100%;
+}
+body {
+  margin: 0;
+  overflow-x: clip;
+  max-width: 100vw;
+  background: var(--bg);
+  color: var(--text);
+  transition: background 0.6s ease, color 0.6s ease;
+  font-family: var(--font-display);
+}
+/* never let media or 3D canvases push the layout wider than the screen */
+img, canvas, svg, video { max-width: 100%; }
+/* allow flex/grid children to shrink instead of overflowing */
+section, main, div, header, footer, nav { min-width: 0; }
+
+/* Hide native cursor on desktop, we draw our own */
+@media (hover: hover) and (pointer: fine) {
+  * { cursor: none !important; }
+}
+
+/* ---------------- GRAIN OVERLAY ---------------- */
+.grain {
+  position: fixed; inset: 0; z-index: 9998; pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* ---------------- CUSTOM CURSOR ---------------- */
+.cursor-dot, .cursor-ring {
+  position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none;
+  border-radius: 9999px; transform: translate(-50%, -50%);
+  mix-blend-mode: difference;
+}
+.cursor-dot { width: 7px; height: 7px; background: #fff; }
+.cursor-ring {
+  width: 38px; height: 38px; border: 1.5px solid rgba(255,255,255,0.6);
+  transition: width .25s, height .25s, background .25s, border-color .25s;
+}
+.cursor-ring.hovered { width: 64px; height: 64px; background: rgba(255,255,255,0.08); }
+
+/* ---------------- ANIMATED GRADIENT MESH ---------------- */
+.mesh-bg { position: fixed; inset: 0; z-index: -2; overflow: hidden; }
+.mesh-blob {
+  position: absolute; border-radius: 9999px; filter: blur(90px);
+  opacity: 0.45; animation: float-blob 18s ease-in-out infinite;
+}
+:root[data-theme="light"] .mesh-blob { opacity: 0.28; }
+@keyframes float-blob {
+  0%, 100% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(60px,-40px) scale(1.15); }
+  66% { transform: translate(-40px,50px) scale(0.9); }
+}
+
+/* ---------------- MARQUEE ---------------- */
+.marquee { display: flex; overflow: hidden; user-select: none; gap: 0; }
+.marquee__track { display: flex; flex-shrink: 0; gap: 3rem; padding-right: 3rem; animation: scroll-x 22s linear infinite; }
+@keyframes scroll-x { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+
+/* ---------------- UTILS ---------------- */
+.glass { background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(14px); }
+.glass-strong { background: var(--glass-strong); border: 1px solid var(--border); backdrop-filter: blur(18px); }
+.text-dim { color: var(--text-dim); }
+.shine { position: relative; overflow: hidden; }
+.shine::after {
+  content: ""; position: absolute; top: 0; left: -150%; width: 60%; height: 100%;
+  background: linear-gradient(110deg, transparent, rgba(255,255,255,0.18), transparent);
+  transform: skewX(-20deg); transition: left .7s;
+}
+.shine:hover::after { left: 150%; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* ---------------- MOBILE RESPONSIVE TWEAKS ---------------- */
+@media (max-width: 640px) {
+  .mesh-blob { width: 220px !important; height: 220px !important; filter: blur(70px); }
+  .marquee__track { gap: 1.75rem; padding-right: 1.75rem; }
+  .cursor-dot, .cursor-ring { display: none; }  /* no custom cursor on touch */
+}
